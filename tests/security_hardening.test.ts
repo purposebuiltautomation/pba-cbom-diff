@@ -130,18 +130,26 @@ describe("Stage-2 Security Audit Regression Suite (B1-B4 & W1-W7)", () => {
     }
   });
 
-  it("B4 + W5: VSIX package has dotless OPC Content_Types extensions, LICENSE Override, and excludes .d.ts and .js.map", async () => {
+  it("B4 + W5: VSIX package has dotless OPC Content_Types extensions, LICENSE Override, icon metadata, and excludes .d.ts and .js.map", async () => {
+    const pkg = JSON.parse(await fs.readFile(path.join(EXT_ROOT, "package.json"), "utf8"));
     const vsixScript = path.join(EXT_ROOT, "scripts", "package_vsix.mjs");
     await execFileAsync("node", [vsixScript]);
-    const vsixPath = path.join(EXT_ROOT, "dist", "pba-cbom-diff-0.1.0.vsix");
+    const vsixPath = path.join(EXT_ROOT, "dist", `${pkg.name}-${pkg.version}.vsix`);
 
     const { stdout: contentTypes } = await execFileAsync("unzip", ["-p", vsixPath, "\\[Content_Types\\].xml"]);
     assert.equal(contentTypes.includes('Extension=".'), false, "OPC Extension attributes must not have leading dots");
     assert.ok(contentTypes.includes('Extension="vsixmanifest"'));
+    assert.ok(contentTypes.includes('Extension="png"'));
     assert.ok(contentTypes.includes('<Override PartName="/extension/LICENSE" ContentType="text/plain"/>'));
+
+    const { stdout: manifest } = await execFileAsync("unzip", ["-p", vsixPath, "extension.vsixmanifest"]);
+    assert.ok(manifest.includes("<Icon>extension/assets/icon.png</Icon>"));
+    assert.ok(manifest.includes('Id="Microsoft.VisualStudio.Services.Branding.Color"'));
+    assert.ok(manifest.includes('Id="Microsoft.VisualStudio.Services.Links.Source"'));
 
     const { stdout: listing } = await execFileAsync("unzip", ["-Z1", vsixPath]);
     const entries = listing.trim().split("\n").filter(Boolean);
+    assert.ok(entries.includes("extension/assets/icon.png"));
     assert.ok(entries.includes("extension/dist/extension.js"));
     assert.ok(entries.includes("extension/dist/cli.js"));
     assert.equal(

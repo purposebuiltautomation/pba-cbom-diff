@@ -72,6 +72,7 @@ function buildContentTypesXml() {
   <Default Extension="ts" ContentType="text/plain"/>
   <Default Extension="md" ContentType="text/markdown"/>
   <Default Extension="txt" ContentType="text/plain"/>
+  <Default Extension="png" ContentType="image/png"/>
   <Override PartName="/extension/LICENSE" ContentType="text/plain"/>
 </Types>
 `;
@@ -80,6 +81,50 @@ function buildContentTypesXml() {
 function buildVsixManifest(pkg) {
   const categories = (pkg.categories || ["Other"]).join(",");
   const tags = (pkg.keywords || []).join(",");
+  const iconRel = typeof pkg.icon === "string" && pkg.icon.trim() ? pkg.icon.trim().replace(/^\/+/, "") : "";
+  const repoUrl = typeof pkg.repository === "string" ? pkg.repository : pkg.repository?.url || "";
+  const bugsUrl = typeof pkg.bugs === "string" ? pkg.bugs : pkg.bugs?.url || "";
+  const homepageUrl = typeof pkg.homepage === "string" ? pkg.homepage : "";
+  const props = [
+    `<Property Id="Microsoft.VisualStudio.Code.Engine" Value="${xmlEscape(pkg.engines?.vscode || "^1.85.0")}" />`,
+    `<Property Id="Microsoft.VisualStudio.Code.ExtensionDependencies" Value="" />`,
+    `<Property Id="Microsoft.VisualStudio.Code.ExtensionPack" Value="" />`,
+    `<Property Id="Microsoft.VisualStudio.Code.ExtensionKind" Value="workspace" />`,
+    `<Property Id="Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown" Value="true" />`
+  ];
+  if (pkg.galleryBanner?.color) {
+    props.push(
+      `<Property Id="Microsoft.VisualStudio.Services.Branding.Color" Value="${xmlEscape(pkg.galleryBanner.color)}" />`
+    );
+  }
+  if (pkg.galleryBanner?.theme) {
+    props.push(
+      `<Property Id="Microsoft.VisualStudio.Services.Branding.Theme" Value="${xmlEscape(pkg.galleryBanner.theme)}" />`
+    );
+  }
+  if (repoUrl) {
+    const gitUrl = repoUrl.endsWith(".git") ? repoUrl : `${repoUrl}.git`;
+    props.push(`<Property Id="Microsoft.VisualStudio.Services.Links.Source" Value="${xmlEscape(gitUrl)}" />`);
+    props.push(`<Property Id="Microsoft.VisualStudio.Services.Links.Getstarted" Value="${xmlEscape(gitUrl)}" />`);
+    props.push(`<Property Id="Microsoft.VisualStudio.Services.Links.GitHub" Value="${xmlEscape(gitUrl)}" />`);
+  }
+  if (bugsUrl) {
+    props.push(`<Property Id="Microsoft.VisualStudio.Services.Links.Support" Value="${xmlEscape(bugsUrl)}" />`);
+  }
+  if (homepageUrl) {
+    props.push(`<Property Id="Microsoft.VisualStudio.Services.Links.Learn" Value="${xmlEscape(homepageUrl)}" />`);
+  }
+  const assets = [
+    `<Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />`,
+    `<Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true" />`,
+    `<Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE" Addressable="true" />`
+  ];
+  if (iconRel) {
+    assets.push(
+      `<Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/${xmlEscape(iconRel)}" Addressable="true" />`
+    );
+  }
+  const iconTag = iconRel ? `\n    <Icon>extension/${xmlEscape(iconRel)}</Icon>` : "";
   return `<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
@@ -90,21 +135,16 @@ function buildVsixManifest(pkg) {
     <Categories>${xmlEscape(categories)}</Categories>
     <GalleryFlags>Public</GalleryFlags>
     <Properties>
-      <Property Id="Microsoft.VisualStudio.Code.Engine" Value="${xmlEscape(pkg.engines?.vscode || "^1.85.0")}" />
-      <Property Id="Microsoft.VisualStudio.Code.ExtensionDependencies" Value="" />
-      <Property Id="Microsoft.VisualStudio.Code.ExtensionPack" Value="" />
-      <Property Id="Microsoft.VisualStudio.Code.ExtensionKind" Value="workspace" />
+      ${props.join("\n      ")}
     </Properties>
-    <License>extension/LICENSE</License>
+    <License>extension/LICENSE</License>${iconTag}
   </Metadata>
   <Installation>
     <InstallationTarget Id="Microsoft.VisualStudio.Code"/>
   </Installation>
   <Dependencies/>
   <Assets>
-    <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />
-    <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true" />
-    <Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE" Addressable="true" />
+    ${assets.join("\n    ")}
   </Assets>
 </PackageManifest>
 `;
@@ -225,6 +265,15 @@ async function main() {
     { name: "extension/README.md", data: await fs.readFile(path.join(ROOT, "README.md")) },
     { name: "extension/LICENSE", data: await fs.readFile(path.join(ROOT, "LICENSE")) }
   ];
+  if (typeof pkg.icon === "string" && pkg.icon.trim()) {
+    const iconRel = pkg.icon.trim().replace(/^\/+/, "");
+    const iconFull = path.resolve(ROOT, iconRel);
+    const relFromRoot = path.relative(ROOT, iconFull);
+    if (relFromRoot.startsWith("..") || path.isAbsolute(relFromRoot)) {
+      throw new Error(`Unsafe icon path outside extension root: ${pkg.icon}`);
+    }
+    entries.push({ name: `extension/${iconRel}`, data: await fs.readFile(iconFull) });
+  }
 
   const distFiles = await collectFilesRecursive(distDir, "extension/dist", true);
   const exampleFiles = await collectFilesRecursive(path.join(ROOT, "examples"), "extension/examples", false);

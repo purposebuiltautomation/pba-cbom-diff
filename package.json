@@ -2,9 +2,19 @@
   "name": "pba-cbom-diff",
   "displayName": "PBA CBOM-Diff & PQC Risk Scorer",
   "description": "CycloneDX 1.6 CBOM diffing, Post-Quantum Cryptography (NIST FIPS 203/204/205 & CNSA 2.0) risk scoring, inline VS Code diagnostics with quick-fixes, SARIF 2.1.0 export, and SHA-256 verifiable diff receipts.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "purposebuiltautomation",
   "license": "Apache-2.0",
+  "icon": "assets/icon.png",
+  "galleryBanner": {
+    "color": "#1c2128",
+    "theme": "dark"
+  },
+  "homepage": "https://purposebuiltautomation.com/downloads/pba-cbom-diff-v0.1.0/",
+  "bugs": {
+    "url": "https://github.com/purposebuiltautomation/pba-cbom-diff/issues"
+  },
+  "qna": "marketplace",
   "repository": {
     "type": "git",
     "url": "https://github.com/purposebuiltautomation/pba-cbom-diff"
