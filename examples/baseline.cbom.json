@@ -1,0 +1,165 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:11111111-2222-5333-8444-555555555551",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pba-cryptoscan",
+          "version": "0.1.0",
+          "publisher": "PurposeBuiltAutomation"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "acme-payments-gateway"
+    },
+    "properties": [
+      { "name": "pba:risk_profile", "value": "cnsa20" },
+      { "name": "pba:policy_status", "value": "fail" }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-base-rsa2048",
+      "name": "RSA-2048",
+      "description": "rsa.GenerateKey(rand.Reader, 2048)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "2048",
+          "executionEnvironment": "software-plain-ram",
+          "cryptoFunctions": ["keygen", "sign", "verify"],
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        { "name": "pba:policy_severity", "value": "fail" },
+        { "name": "pba:hndl_class", "value": "HNDL-HIGH" },
+        { "name": "pba:finding_path", "value": "services/auth/jwt_signer.go:42" },
+        { "name": "pba:rule_id", "value": "PBA-PQC-002" },
+        { "name": "pba:nist_guidance", "value": "Migrate RSA-2048 signatures to ML-DSA-65/87 (FIPS 204)." },
+        { "name": "pba:remediation", "value": "Adopt ML-DSA-65 for token signing." }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-base-md5",
+      "name": "MD5",
+      "description": "crypto.createHash('md5')",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "executionEnvironment": "software-plain-ram",
+          "cryptoFunctions": ["digest"],
+          "classicalSecurityLevel": 0,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        { "name": "pba:policy_severity", "value": "fail" },
+        { "name": "pba:hndl_class", "value": "CLASSICAL-BROKEN" },
+        { "name": "pba:finding_path", "value": "services/ledger/checksum.ts:19" },
+        { "name": "pba:rule_id", "value": "PBA-PQC-006" },
+        { "name": "pba:nist_guidance", "value": "MD5 is collision-broken; migrate to SHA-384 or SHA-256." },
+        { "name": "pba:remediation", "value": "Replace MD5 with SHA-384." }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-base-tls10",
+      "name": "TLS-1.0",
+      "description": "ssl_protocols TLSv1 TLSv1.1;",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.0"
+        }
+      },
+      "properties": [
+        { "name": "pba:policy_severity", "value": "fail" },
+        { "name": "pba:finding_path", "value": "deploy/nginx/edge_gateway.conf:27" },
+        { "name": "pba:rule_id", "value": "PBA-PQC-011" },
+        { "name": "pba:nist_guidance", "value": "RFC 8996 deprecates TLS 1.0/1.1; enforce TLS 1.3." },
+        { "name": "pba:remediation", "value": "Set ssl_protocols TLSv1.3;" }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-base-ecdsa",
+      "name": "ECDSA-P256",
+      "description": "elliptic.P256()",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "256",
+          "executionEnvironment": "software-plain-ram",
+          "cryptoFunctions": ["keygen", "sign", "verify"],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        { "name": "pba:policy_severity", "value": "fail" },
+        { "name": "pba:hndl_class", "value": "HNDL-HIGH" },
+        { "name": "pba:finding_path", "value": "services/webhooks/verify_signature.go:88" },
+        { "name": "pba:rule_id", "value": "PBA-PQC-003" },
+        { "name": "pba:nist_guidance", "value": "ECDSA is vulnerable to Shor's algorithm; plan ML-DSA migration." },
+        { "name": "pba:remediation", "value": "Transition webhook verification to ML-DSA-65 (FIPS 204)." }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-base-aes256",
+      "name": "AES-256-GCM",
+      "description": "cipher.NewGCM(block)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "parameterSetIdentifier": "256",
+          "executionEnvironment": "software-plain-ram",
+          "cryptoFunctions": ["encrypt", "decrypt"],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        }
+      },
+      "properties": [
+        { "name": "pba:policy_severity", "value": "pass" },
+        { "name": "pba:finding_path", "value": "services/vault/envelope_cipher.go:34" },
+        { "name": "pba:rule_id", "value": "PBA-PQC-SAFE" }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-base-sha384",
+      "name": "SHA-384",
+      "description": "sha512.New384()",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "executionEnvironment": "software-plain-ram",
+          "cryptoFunctions": ["digest"],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        { "name": "pba:policy_severity", "value": "pass" },
+        { "name": "pba:finding_path", "value": "services/audit/receipt_chain.go:15" },
+        { "name": "pba:rule_id", "value": "PBA-PQC-SAFE" }
+      ]
+    }
+  ]
+}

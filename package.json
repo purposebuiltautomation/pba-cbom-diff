@@ -1,0 +1,109 @@
+{
+  "name": "pba-cbom-diff",
+  "displayName": "PBA CBOM-Diff & PQC Risk Scorer",
+  "description": "CycloneDX 1.6 CBOM diffing, Post-Quantum Cryptography (NIST FIPS 203/204/205 & CNSA 2.0) risk scoring, inline VS Code diagnostics with quick-fixes, SARIF 2.1.0 export, and SHA-256 verifiable diff receipts.",
+  "version": "0.1.0",
+  "publisher": "purposebuiltautomation",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/purposebuiltautomation/pba-cbom-diff"
+  },
+  "engines": {
+    "vscode": "^1.85.0",
+    "node": ">=20.0.0"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "restrictedConfigurations": [
+        "pbaCbomDiff.cryptoscanPath"
+      ]
+    }
+  },
+  "categories": [
+    "Linters",
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "pqc",
+    "post-quantum",
+    "cbom",
+    "cyclonedx",
+    "cryptography",
+    "cnsa-2.0",
+    "fips-203",
+    "fips-204",
+    "fips-205",
+    "sarif",
+    "security"
+  ],
+  "main": "./dist/extension.js",
+  "bin": {
+    "pba-cbom-diff": "./dist/cli.js"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "pbaCbomDiff.scanWorkspace",
+        "title": "PBA CBOM-Diff: Scan Workspace for PQC & Weak Crypto"
+      },
+      {
+        "command": "pbaCbomDiff.diffCbomFiles",
+        "title": "PBA CBOM-Diff: Diff Baseline vs Current CycloneDX 1.6 CBOM"
+      },
+      {
+        "command": "pbaCbomDiff.exportDiffSarif",
+        "title": "PBA CBOM-Diff: Export CBOM Diff SARIF 2.1.0 + Receipt"
+      },
+      {
+        "command": "pbaCbomDiff.runCryptoscanCli",
+        "title": "PBA CBOM-Diff: Run pba-cryptoscan CLI"
+      },
+      {
+        "command": "pbaCbomDiff.showSampleDashboard",
+        "title": "PBA CBOM-Diff: Open Sample CBOM-Diff Dashboard"
+      }
+    ],
+    "configuration": {
+      "title": "PBA CBOM-Diff & PQC Risk Scorer",
+      "properties": {
+        "pbaCbomDiff.cryptoscanPath": {
+          "type": "string",
+          "scope": "application",
+          "default": "pba-cryptoscan",
+          "description": "Executable name or absolute path to the local pba-cryptoscan CLI binary."
+        },
+        "pbaCbomDiff.scanOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically scan source and configuration files for PQC and weak-cryptography issues on open, edit, and save."
+        },
+        "pbaCbomDiff.maxFilesPerWorkspaceScan": {
+          "type": "number",
+          "default": 500,
+          "minimum": 1,
+          "maximum": 5000,
+          "description": "Maximum number of files scanned during a workspace scan."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "clean": "rm -rf dist dist-test",
+    "build": "tsc -p tsconfig.json",
+    "build:test": "tsc -p tsconfig.test.json",
+    "test": "npm run build && npm run build:test && node --test dist-test/tests/*.test.js",
+    "package:vsix": "npm run build && node scripts/package_vsix.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.7.3"
+  }
+}
